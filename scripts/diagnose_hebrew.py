@@ -5,8 +5,14 @@ import json
 from pathlib import Path
 import re
 
-from pdf_bench.backends import load_backend
+from pdf_bench.backends import BACKENDS, load_backend
+from pdf_bench.benchmark import BASELINE
+from pdf_bench.corpus import read_manifest
 from pdf_bench.quality import overlap
+
+
+def hebrew_words(pages: list[str]) -> Counter:
+    return Counter(re.findall(r"[֐-׿]{2,}", "\n".join(pages)))
 
 
 def main():
@@ -14,22 +20,17 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    backends = {name: load_backend(name) for name in ["pypdf", "pdfium", "rust"]}
+    backends = {name: load_backend(name) for name in BACKENDS}
     rows = []
-    for item in json.loads(args.manifest.read_text(encoding="utf-8"))["files"]:
-        path = Path(item["path"]).expanduser()
-        if not path.is_absolute():
-            path = args.manifest.parent / path
+    for identifier, path in read_manifest(args.manifest):
         payload = path.read_bytes()
-        texts = {name: backend.extract(payload).pages for name, backend in backends.items()}
-        tokens = lambda pages: Counter(re.findall(r"[\u0590-\u05ff]{2,}", "\n".join(pages)))
-        baseline = tokens(texts["pypdf"])
-        for name in ["pdfium", "rust"]:
-            candidate = tokens(texts[name])
-            reversed_tokens = Counter({word[::-1]: n for word, n in candidate.items()})
-            rows.append({"document": item["id"], "backend": name,
+        words = {name: hebrew_words(backend.extract(payload).pages) for name, backend in backends.items()}
+        baseline = words.pop(BASELINE)
+        for name, candidate in words.items():
+            reversed_words = Counter({word[::-1]: n for word, n in candidate.items()})
+            rows.append({"document": identifier, "backend": name,
                          "hebrew_token_f1": overlap(baseline, candidate)["f1"],
-                         "reversed_hebrew_token_f1": overlap(baseline, reversed_tokens)["f1"]})
+                         "reversed_hebrew_token_f1": overlap(baseline, reversed_words)["f1"]})
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
     print(f"Diagnostics: {args.output}")

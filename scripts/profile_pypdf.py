@@ -2,11 +2,12 @@
 import argparse
 import cProfile
 from io import BytesIO, StringIO
-import json
 from pathlib import Path
 import pstats
 
 from pypdf import PdfReader
+
+from pdf_bench.corpus import read_manifest
 
 
 def extract(payload):
@@ -23,13 +24,9 @@ def main():
     parser.add_argument("--id", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    items = json.loads(args.manifest.read_text(encoding="utf-8"))["files"]
-    item = next((item for item in items if item["id"] == args.id), None)
-    if item is None:
+    path = dict(read_manifest(args.manifest)).get(args.id)
+    if path is None:
         parser.error("document id not found")
-    path = Path(item["path"]).expanduser()
-    if not path.is_absolute():
-        path = args.manifest.parent / path
     payload = path.read_bytes()
     for _ in range(2):
         extract(payload)

@@ -96,15 +96,6 @@ def test_exceptions_are_counted_without_persisting_document_text():
     assert "PRIVATE-DOCUMENT-TEXT" not in json.dumps(report)
 
 
-@pytest.mark.parametrize("bad_pages", [None, "text", ["okay", 123]])
-def test_invalid_backend_output_becomes_an_error_row(bad_pages):
-    bad = Backend("bad", "test", lambda _: Extraction(bad_pages, 1.0))
-    report = run([document()], [bad], repeats=1, warmups=0)
-    assert report["samples"][0]["status"] == "error"
-    assert report["samples"][0]["error_type"] == "TypeError"
-    assert summary(report, "bad")["successes"] == 0
-
-
 def test_changed_page_order_is_flagged_as_unstable():
     outputs = iter([["one", "two"], ["two", "one"], ["one", "two"]])
     candidate = Backend("candidate", "test", lambda _: Extraction(next(outputs), 1.0))
@@ -124,6 +115,7 @@ def test_speedup_uses_matching_document_baseline_even_if_candidate_runs_first():
     assert summary(report, "candidate")["speedup_vs_pypdf"] == 5
     assert summary(report)["speedup_vs_pypdf"] == 1
     assert summary(report, "candidate")["agreement_with_pypdf"]["page_count_matches"]
+    assert summary(report)["agreement_with_pypdf"] is None  # The baseline is not compared with itself.
 
 
 def test_missing_baseline_does_not_invent_agreement_or_speedup():

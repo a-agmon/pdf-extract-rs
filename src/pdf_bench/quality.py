@@ -3,6 +3,7 @@
 from collections import Counter
 from difflib import SequenceMatcher
 import hashlib
+from itertools import zip_longest
 import json
 import re
 import unicodedata
@@ -22,8 +23,8 @@ def counts(pages: list[str]) -> dict:
     return {
         "pages": len(pages), "characters": len(text),
         "nonempty_pages": sum(bool(p.strip()) for p in pages),
-        "hebrew_characters": sum("\u0590" <= c <= "\u05ff" for c in text),
-        "replacement_characters": text.count("\ufffd"),
+        "hebrew_characters": sum("֐" <= c <= "׿" for c in text),
+        "replacement_characters": text.count("�"),
         "page_characters": [len(p) for p in pages],
     }
 
@@ -39,16 +40,16 @@ def overlap(reference: Counter, candidate: Counter) -> dict:
 
 def compare(reference: list[str], candidate: list[str]) -> dict:
     diagnostics = []
-    for index in range(max(len(reference), len(candidate))):
-        present = index < len(reference) and index < len(candidate)
-        r = reference[index] if index < len(reference) else ""
-        c = candidate[index] if index < len(candidate) else ""
-        rt, ct = re.findall(r"\w+", normalized(r)), re.findall(r"\w+", normalized(c))
+    for number, (r, c) in enumerate(zip_longest(reference, candidate), 1):
+        present = r is not None and c is not None
+        r, c = r or "", c or ""
+        rn, cn = normalized(r), normalized(c)
+        rt, ct = re.findall(r"\w+", rn), re.findall(r"\w+", cn)
         diagnostics.append({
-            "page": index + 1,
+            "page": number,
             "present_in_both": present,
             "exact_match": present and r == c,
-            "normalized_match": present and normalized(r) == normalized(c),
+            "normalized_match": present and rn == cn,
             "alphanumeric_overlap": overlap(Counter(x for x in r if x.isalnum()),
                                                Counter(x for x in c if x.isalnum())),
             "token_overlap": overlap(Counter(rt), Counter(ct)),

@@ -35,7 +35,7 @@ The Rust prototype was **5.5–8.7x faster than pypdf** on this corpus. PDFium h
 
 Only an [anonymized timing summary](benchmarks/summary.json) and the chart are included. Source PDFs, their filenames, extracted text, fingerprints, local manifests and raw reports are excluded from this repository and the Python distributions.
 
-See [measured findings](docs/findings.md) for quality comparisons and [benchmark instructions](docs/benchmark.md) to run your own corpus. Regenerate the PNG using `python scripts/plot_benchmarks.py` with Matplotlib installed.
+See [measured findings](docs/findings.md) for quality comparisons and [benchmark instructions](docs/benchmark.md) to run your own corpus. Rebuild the summary from a failure-free run with `python scripts/summarize_benchmark.py --report results/comparison/benchmark.json`, then regenerate the PNG using `python scripts/plot_benchmarks.py` with Matplotlib installed.
 
 ## Develop
 
@@ -44,6 +44,7 @@ The repository keeps the installable library in `rust/` and the Python benchmark
 ```sh
 uv sync --locked --extra dev --extra native --extra rust
 uv run --no-sync pytest -q
+uv run --no-sync ruff check .
 cargo test --manifest-path rust/Cargo.toml --locked
 ```
 

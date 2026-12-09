@@ -12,7 +12,7 @@ dependencies = ["pypdf>=6,<8"]
 [project.optional-dependencies]
 native = ["pypdfium2>=4.30,<6"]
 rust = ["pdf-extract-rs"]
-dev = ["pytest>=8", "maturin>=1.12.2,<2"]
+dev = ["pytest>=8", "ruff>=0.8", "maturin>=1.12.2,<2"]
 
 [tool.uv.sources]
 pdf-extract-rs = {path = "rust"}
@@ -26,3 +26,9 @@ packages = ["src/pdf_bench"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "C4", "PERF", "SIM", "UP"]

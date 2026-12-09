@@ -72,9 +72,18 @@ All document/backend pairs receive the configured warmups. Measured pairs are sh
 
 Text diagnostics compare the first successful measured output with pypdf's first successful output, page by page. Every successful output is fingerprinted to detect instability. Diagnostics include page counts, nonempty pages, Hebrew/replacement character counts, exact/whitespace-normalized matches, alphanumeric and token overlaps, and order-sensitive token similarity. Normalization is NFC plus collapsed whitespace; it does not repair BiDi, reorder tokens, or normalize punctuation. Overlap metrics can miss reading-order failures, and agreement with pypdf is not ground-truth accuracy. Validate Hebrew phrases, mixed-direction numbers and table label/value associations against the PDFs before changing engines.
 
+The agreement table shows a dash for the pypdf rows, which are the reference, and for runs without pypdf output.
+
 Failures remain visible in reports and cause a nonzero exit status. Failed trials are excluded from latency statistics, so inspect their count before considering a speedup. A fast empty or malformed output is not a successful replacement.
 
-The harness does not write extracted text. Results still contain filenames and fingerprints; local corpora, PDFs and result directories are ignored by Git. Native libraries can emit their own stderr diagnostics, particularly on malformed documents. The Rust wrapper is an evaluation prototype.
+The harness does not write extracted text. Results still contain filenames and fingerprints; local corpora, PDFs and result directories are ignored by Git. To publish timings, reduce a failure-free three-backend run to anonymous labels, page counts, medians and p95 values:
+
+```sh
+uv run python scripts/summarize_benchmark.py \
+  --report results/comparison/benchmark.json --output benchmarks/summary.json
+```
+
+Native libraries can emit their own stderr diagnostics, particularly on malformed documents. The Rust wrapper is an evaluation prototype.
 
 The direction diagnostic compares Hebrew words as extracted and with each Hebrew word reversed. A large improvement after reversal identifies a direction mismatch; it is not a safe automatic repair for mixed Hebrew, English, numbers and punctuation. The profiler runs one warmed extraction and writes function statistics; profiler durations are not comparable to benchmark latency.
 
@@ -89,6 +98,7 @@ uv run python scripts/profile_pypdf.py --manifest corpus.local.json \
 
 ```sh
 uv run --extra dev --extra native --extra rust pytest -q
+uv run --extra dev ruff check .
 cargo test --manifest-path rust/Cargo.toml --locked
 cargo fmt --manifest-path rust/Cargo.toml -- --check
 cargo clippy --manifest-path rust/Cargo.toml --all-targets --locked -- -D warnings

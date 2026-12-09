@@ -31,7 +31,11 @@ Each call parses a fresh document. Page order and blank pages are preserved. Inp
 
 Twenty measured repetitions after three warmups per document/backend, using fresh parsing of preloaded bytes. The corpus contains 15 pages across six PDFs. Imports, file reads and diagnostic comparisons are outside the timer; parsing, extraction, returning strings and explicit cleanup are included.
 
-The Rust prototype was **5.5–8.7x faster than pypdf** on this corpus. PDFium had similar aggregate latency. These compare extraction engines, and do not isolate Python-versus-Rust language overhead. They measure speed, not equivalent text quality.
+The Rust prototype was **5.5–8.8x faster than pypdf** on this corpus. PDFium had similar aggregate latency. These compare extraction engines, and do not isolate Python-versus-Rust language overhead. They measure speed, not equivalent text quality.
+
+The single-pass optimization leaves the short-document corpus effectively unchanged, while a generated 3,000-page PDF improved from **1,625 ms to 70 ms (23.1x)** with identical output. These generated fixtures contain one ASCII line per page and do not predict production latency.
+
+![Before and after single-pass extraction on generated PDFs](docs/assets/scaling.png)
 
 Only an [anonymized timing summary](benchmarks/summary.json) and the chart are included. Source PDFs, their filenames, extracted text, fingerprints, local manifests and raw reports are excluded from this repository and the Python distributions.
 

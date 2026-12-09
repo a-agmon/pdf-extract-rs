@@ -1,0 +1,146 @@
+{
+  "description": "Generated ASCII PDFs only; fresh parsing of preloaded bytes in isolated workers.",
+  "created_utc": "2026-12-09T10:52:13.498142+00:00",
+  "repeats": 5,
+  "warmups": 1,
+  "seed": 42,
+  "before_ref": "afb0ebf",
+  "after_ref": "30eeecc",
+  "documents": [
+    {
+      "pages": 5,
+      "before": {
+        "samples_ms": [
+          0.145583,
+          0.135333,
+          0.143834,
+          0.140875,
+          0.135875
+        ],
+        "text_hashes": [
+          "8af4842c8d1213e45e323430a7064e96676f02f24179e55b190653f99aea19db"
+        ],
+        "page_counts": [
+          5
+        ],
+        "version": "0.1.0",
+        "engine": "pdf-extract 0.12.1 (lopdf)",
+        "python": "3.11.10",
+        "machine": "arm64",
+        "median_ms": 0.140875
+      },
+      "after": {
+        "samples_ms": [
+          0.136208,
+          0.137292,
+          0.128792,
+          0.120709,
+          0.119416
+        ],
+        "text_hashes": [
+          "8af4842c8d1213e45e323430a7064e96676f02f24179e55b190653f99aea19db"
+        ],
+        "page_counts": [
+          5
+        ],
+        "version": "0.1.0",
+        "engine": "pdf-extract 0.12.1 / lopdf 0.42.0",
+        "python": "3.11.10",
+        "machine": "arm64",
+        "median_ms": 0.128792
+      },
+      "speedup": 1.0938179390024225,
+      "identical_output": true
+    },
+    {
+      "pages": 200,
+      "before": {
+        "samples_ms": [
+          11.095459,
+          11.61325,
+          11.725,
+          12.047042,
+          11.889958
+        ],
+        "text_hashes": [
+          "37e4e1dc5580534b92291fb2a11aa87ab0be2a18dd0b57b9b30716569674bbd7"
+        ],
+        "page_counts": [
+          200
+        ],
+        "version": "0.1.0",
+        "engine": "pdf-extract 0.12.1 (lopdf)",
+        "python": "3.11.10",
+        "machine": "arm64",
+        "median_ms": 11.725
+      },
+      "after": {
+        "samples_ms": [
+          4.650667,
+          4.615791,
+          4.636959,
+          4.163875,
+          4.32925
+        ],
+        "text_hashes": [
+          "37e4e1dc5580534b92291fb2a11aa87ab0be2a18dd0b57b9b30716569674bbd7"
+        ],
+        "page_counts": [
+          200
+        ],
+        "version": "0.1.0",
+        "engine": "pdf-extract 0.12.1 / lopdf 0.42.0",
+        "python": "3.11.10",
+        "machine": "arm64",
+        "median_ms": 4.615791
+      },
+      "speedup": 2.5401930026727815,
+      "identical_output": true
+    },
+    {
+      "pages": 3000,
+      "before": {
+        "samples_ms": [
+          1528.825542,
+          1654.300584,
+          1692.961459,
+          1625.389334,
+          1601.147084
+        ],
+        "text_hashes": [
+          "a2006ddfc48eb6bfa0da3324c36add301e63064c4c38a78d6ece591d8429572c"
+        ],
+        "page_counts": [
+          3000
+        ],
+        "version": "0.1.0",
+        "engine": "pdf-extract 0.12.1 (lopdf)",
+        "python": "3.11.10",
+        "machine": "arm64",
+        "median_ms": 1625.389334
+      },
+      "after": {
+        "samples_ms": [
+          70.282417,
+          67.194709,
+          69.48575,
+          70.266917,
+          71.106292
+        ],
+        "text_hashes": [
+          "a2006ddfc48eb6bfa0da3324c36add301e63064c4c38a78d6ece591d8429572c"
+        ],
+        "page_counts": [
+          3000
+        ],
+        "version": "0.1.0",
+        "engine": "pdf-extract 0.12.1 / lopdf 0.42.0",
+        "python": "3.11.10",
+        "machine": "arm64",
+        "median_ms": 70.266917
+      },
+      "speedup": 23.131644355479548,
+      "identical_output": true
+    }
+  ]
+}

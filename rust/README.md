@@ -76,6 +76,10 @@ cargo clippy --manifest-path rust/Cargo.toml --all-targets --locked -- -D warnin
 
 The Python import package is `pdf_extract_rs`; the distribution name is `pdf-extract-rs`. Source distributions contain the Rust sources, lockfile, and Python package. Benchmarks and sample PDFs are not part of the distribution.
 
+The single-pass traversal change mainly helps long documents: a generated 3,000-page PDF improved from 1,625 ms to 70 ms (23.1x), with identical output. The fixture has one ASCII line per page; short-document timing changes were within normal variation.
+
+![Single-pass scaling benchmark](https://raw.githubusercontent.com/a-agmon/pdf-extract-rs/main/docs/assets/scaling.png)
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Dependency license choices, original notices, and source attribution are bundled in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt). Regenerate that bundle after changing `Cargo.lock` with `python rust/tools/generate_notices.py`; `--check` verifies it against the cached crate sources.

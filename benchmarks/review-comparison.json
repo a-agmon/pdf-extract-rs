@@ -1,0 +1,153 @@
+{
+  "description": "Anonymous before/after medians from separate sequential benchmark runs; output hashes compared locally.",
+  "before_ref": "afb0ebf",
+  "after_ref": "30eeecc",
+  "repeats": 20,
+  "warmups": 3,
+  "documents": [
+    {
+      "id": "PDF A",
+      "pages": 5,
+      "engines": {
+        "pypdf": {
+          "before_ms": 105.54418799999999,
+          "after_ms": 105.851646,
+          "speedup": 0.9970953876333675,
+          "identical_output": true
+        },
+        "pdfium": {
+          "before_ms": 10.526542,
+          "after_ms": 10.4311045,
+          "speedup": 1.0091493187514322,
+          "identical_output": true
+        },
+        "rust": {
+          "before_ms": 12.6240625,
+          "after_ms": 12.276396,
+          "speedup": 1.0283199157146772,
+          "identical_output": true
+        }
+      }
+    },
+    {
+      "id": "PDF B",
+      "pages": 4,
+      "engines": {
+        "pypdf": {
+          "before_ms": 72.778771,
+          "after_ms": 73.45614549999999,
+          "speedup": 0.990778518320159,
+          "identical_output": true
+        },
+        "pdfium": {
+          "before_ms": 7.667708,
+          "after_ms": 7.897334,
+          "speedup": 0.9709236053584666,
+          "identical_output": true
+        },
+        "rust": {
+          "before_ms": 9.511542,
+          "after_ms": 9.2093335,
+          "speedup": 1.0328154583608034,
+          "identical_output": true
+        }
+      }
+    },
+    {
+      "id": "PDF C",
+      "pages": 2,
+      "engines": {
+        "pypdf": {
+          "before_ms": 18.6872495,
+          "after_ms": 18.414520500000002,
+          "speedup": 1.014810540410216,
+          "identical_output": true
+        },
+        "pdfium": {
+          "before_ms": 2.4557085,
+          "after_ms": 2.5586244999999996,
+          "speedup": 0.9597768253997413,
+          "identical_output": true
+        },
+        "rust": {
+          "before_ms": 3.458896,
+          "after_ms": 3.3265215,
+          "speedup": 1.039793670355054,
+          "identical_output": true
+        }
+      }
+    },
+    {
+      "id": "PDF D",
+      "pages": 2,
+      "engines": {
+        "pypdf": {
+          "before_ms": 49.369604499999994,
+          "after_ms": 51.1470835,
+          "speedup": 0.9652476958925721,
+          "identical_output": true
+        },
+        "pdfium": {
+          "before_ms": 5.820396000000001,
+          "after_ms": 5.9898125,
+          "speedup": 0.9717158926093263,
+          "identical_output": true
+        },
+        "rust": {
+          "before_ms": 5.844771,
+          "after_ms": 5.8295205,
+          "speedup": 1.0026160813741027,
+          "identical_output": true
+        }
+      }
+    },
+    {
+      "id": "PDF E",
+      "pages": 1,
+      "engines": {
+        "pypdf": {
+          "before_ms": 3.5773960000000002,
+          "after_ms": 3.5422705,
+          "speedup": 1.0099160975989836,
+          "identical_output": true
+        },
+        "pdfium": {
+          "before_ms": 2.0501255,
+          "after_ms": 2.135396,
+          "speedup": 0.960068062317247,
+          "identical_output": true
+        },
+        "rust": {
+          "before_ms": 0.41812499999999997,
+          "after_ms": 0.4010625,
+          "speedup": 1.0425432445067788,
+          "identical_output": true
+        }
+      }
+    },
+    {
+      "id": "PDF F",
+      "pages": 1,
+      "engines": {
+        "pypdf": {
+          "before_ms": 3.972146,
+          "after_ms": 3.947354,
+          "speedup": 1.0062806629453553,
+          "identical_output": true
+        },
+        "pdfium": {
+          "before_ms": 2.1099585000000003,
+          "after_ms": 2.0729375,
+          "speedup": 1.017859197395001,
+          "identical_output": true
+        },
+        "rust": {
+          "before_ms": 0.4452295,
+          "after_ms": 0.44860449999999996,
+          "speedup": 0.9924766693156222,
+          "identical_output": true
+        }
+      }
+    }
+  ]
+}

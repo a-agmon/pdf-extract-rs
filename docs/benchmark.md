@@ -105,3 +105,18 @@ cargo clippy --manifest-path rust/Cargo.toml --all-targets --locked -- -D warnin
 ```
 
 Tests use generated PDFs, without medical fixtures. They cover fresh calls, blank pages and page order, invalid input, timing statistics, warmup exclusion, reproducible scheduling, failures, unstable outputs, and Hebrew order-sensitive diagnostics.
+
+## Compare old and new Rust wheels on long generated PDFs
+
+Install the previous and updated optimized wheels in separate virtual environments, then run:
+
+```sh
+uv run --no-sync python scripts/benchmark_scaling.py \
+  --before-python /path/to/before-venv/bin/python \
+  --after-python /path/to/after-venv/bin/python \
+  --before-ref <previous-commit> --after-ref <updated-commit> \
+  --pages 5 200 3000 --repeats 5 --warmups 1 --output benchmarks/scaling.json
+python scripts/plot_benchmarks.py --scaling-data benchmarks/scaling.json
+```
+
+The script generates ASCII-only PDFs locally and deletes them after measurement. Worker startup, imports, disk reads and equality checks are excluded from timings. Each measured call parses a fresh document and returns all page strings. It refuses debug builds, missing/unstable pages and any before/after output mismatch. The public scaling JSON contains generated-fixture timings and hashes, without private document data.

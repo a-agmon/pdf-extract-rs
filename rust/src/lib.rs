@@ -194,6 +194,134 @@ mod tests {
         bytes
     }
 
+    /// The previous extraction path is an independent compatibility oracle for
+    /// the single-traversal splitter, including every whitespace byte.
+    fn per_page_reference(payload: &[u8]) -> Vec<String> {
+        let document = Document::load_mem(payload).expect("parse comparison fixture");
+        document
+            .get_pages()
+            .keys()
+            .map(|page_number| {
+                let mut text = String::new();
+                let mut output = PlainTextOutput::new(&mut text);
+                pdf_extract::output_doc_page(&document, &mut output, *page_number)
+                    .expect("extract comparison page");
+                text
+            })
+            .collect()
+    }
+
+    fn varied_pages_pdf() -> Vec<u8> {
+        let mut document = Document::with_version("1.5");
+        let pages_id = document.new_object_id();
+        let normal_font = document.add_object(dictionary! {
+            "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica",
+        });
+        let remapped_font = document.add_object(dictionary! {
+            "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica",
+            "Encoding" => dictionary! {
+                "Type" => "Encoding", "BaseEncoding" => "WinAnsiEncoding",
+                "Differences" => vec![65.into(), "Z".into()],
+            },
+        });
+        let shared_resources = document.add_object(dictionary! {
+            "Font" => dictionary! {"F1" => normal_font},
+        });
+        let local_resources = document.add_object(dictionary! {
+            "Font" => dictionary! {"F1" => remapped_font},
+        });
+        let mut kids = Vec::new();
+        for page_index in 0..6 {
+            let mut page = dictionary! {"Type" => "Page", "Parent" => pages_id};
+            if matches!(page_index, 1 | 3 | 4) {
+                let operations = if page_index == 1 {
+                    vec![
+                        Operation::new("BT", vec![]),
+                        Operation::new("Tf", vec!["F1".into(), 12.into()]),
+                        Operation::new("Td", vec![40.into(), 700.into()]),
+                        Operation::new("Tj", vec![Object::string_literal("ABC first line")]),
+                        Operation::new("Td", vec![150.into(), 0.into()]),
+                        Operation::new("Tj", vec![Object::string_literal("alongside")]),
+                        Operation::new("Td", vec![(-150).into(), (-24).into()]),
+                        Operation::new("Tj", vec![Object::string_literal("Next line")]),
+                        Operation::new("ET", vec![]),
+                    ]
+                } else {
+                    vec![
+                        Operation::new("BT", vec![]),
+                        Operation::new("Tf", vec!["F1".into(), 18.into()]),
+                        Operation::new("Td", vec![80.into(), 300.into()]),
+                        Operation::new("Tj", vec![Object::string_literal("ABC")]),
+                        Operation::new("ET", vec![]),
+                    ]
+                };
+                let content = Content { operations }.encode().expect("fixture content");
+                page.set(
+                    "Contents",
+                    document.add_object(Stream::new(dictionary! {}, content)),
+                );
+            }
+            match page_index {
+                2 => {
+                    // A different-sized blank middle page, with an empty stream.
+                    page.set("MediaBox", vec![0.into(), 0.into(), 300.into(), 400.into()]);
+                    page.set(
+                        "Contents",
+                        document.add_object(Stream::new(dictionary! {}, Vec::new())),
+                    );
+                }
+                3 => {
+                    // /F1 now names another font. Its 'A' decodes to 'Z'.
+                    page.set("Resources", local_resources);
+                    page.set(
+                        "MediaBox",
+                        vec![20.into(), 20.into(), 400.into(), 500.into()],
+                    );
+                }
+                4 => {
+                    // Return to the font resources shared with the first text page.
+                    page.set("Resources", shared_resources);
+                    page.set("ArtBox", vec![0.into(), 0.into(), 200.into(), 350.into()]);
+                }
+                _ => {}
+            }
+            kids.push(document.add_object(page).into());
+        }
+        document.objects.insert(
+            pages_id,
+            dictionary! {
+                "Type" => "Pages", "Kids" => kids, "Count" => 6,
+                "Resources" => shared_resources,
+                "MediaBox" => vec![0.into(), 0.into(), 595.into(), 842.into()],
+            }
+            .into(),
+        );
+        let catalog = document.add_object(dictionary! {"Type" => "Catalog", "Pages" => pages_id});
+        document.trailer.set("Root", catalog);
+        let mut bytes = Vec::new();
+        document.save_to(&mut bytes).expect("save varied fixture");
+        bytes
+    }
+
+    #[test]
+    fn single_traversal_matches_per_page_output_with_varied_pages() {
+        let payload = varied_pages_pdf();
+        let expected = per_page_reference(&payload);
+        let actual = extract_impl(&payload).expect("extract varied fixture");
+        assert_eq!(actual, expected);
+        assert_eq!(actual.len(), 6);
+        for index in [0, 2, 5] {
+            assert_eq!(actual[index], "", "blank page {}", index + 1);
+        }
+        assert!(actual[1].contains("ABC first line"));
+        assert!(
+            actual[1].contains('\n'),
+            "fixture must exercise line breaks"
+        );
+        assert_eq!(actual[3].trim(), "ZBC");
+        assert_eq!(actual[4].trim(), "ABC");
+    }
+
     #[test]
     fn rejects_invalid_bytes() {
         assert!(matches!(

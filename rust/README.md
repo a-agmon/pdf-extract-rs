@@ -58,7 +58,7 @@ The engine is `pdf-extract` 0.12.1 with `lopdf` 0.42.0. Python bindings use PyO3
 
 On six local PDFs, this Rust-backed implementation was approximately **5.5–8.7 times faster** than `pypdf.PdfReader(BytesIO(payload))` followed by per-page `extract_text()`. These measurements describe this small corpus and machine, not a universal speed claim. Hebrew extraction differed from pypdf, so text quality remains a separate acceptance requirement.
 
-![Median extraction timings for pypdf, Rust, and PDFium](https://raw.githubusercontent.com/a-agmon/pdf-extract-rs/main/docs/assets/benchmark.png)
+![Local PDF timings with Rust before and after the patch](https://raw.githubusercontent.com/a-agmon/pdf-extract-rs/02cf484184923fc01985cdd353791b809770a7de/docs/assets/benchmark.png)
 
 See the [benchmark findings and methodology](https://github.com/a-agmon/pdf-extract-rs/blob/main/docs/findings.md).
 
@@ -78,7 +78,7 @@ The Python import package is `pdf_extract_rs`; the distribution name is `pdf-ext
 
 The single-pass traversal change mainly helps long documents: a generated 3,000-page PDF improved from 1,625 ms to 70 ms (23.1x), with identical output. The fixture has one ASCII line per page; short-document timing changes were within normal variation.
 
-![Single-pass scaling benchmark](https://raw.githubusercontent.com/a-agmon/pdf-extract-rs/main/docs/assets/scaling.png)
+![Single-pass scaling benchmark](https://raw.githubusercontent.com/a-agmon/pdf-extract-rs/02cf484184923fc01985cdd353791b809770a7de/docs/assets/scaling.png)
 
 ## License
 

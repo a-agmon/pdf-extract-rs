@@ -1,36 +1,118 @@
 //! Experimental extraction bindings. Layout and reading order come from pdf-extract.
-use pdf_extract::{Document, PlainTextOutput};
+use pdf_extract::{
+    output_doc, ConvertToFmt, Document, MediaBox, OutputDev, OutputError, PlainTextOutput,
+    Transform,
+};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
+use std::cell::RefCell;
+use std::fmt;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::rc::Rc;
 
 #[derive(Debug)]
 enum ExtractFailure {
     InvalidPdf,
     PasswordRequired,
-    Page(u32),
+    Page(usize),
+}
+
+impl From<ExtractFailure> for PyErr {
+    fn from(failure: ExtractFailure) -> Self {
+        PyValueError::new_err(match failure {
+            ExtractFailure::InvalidPdf => "Could not parse PDF".to_owned(),
+            ExtractFailure::PasswordRequired => {
+                "PDF requires a password; only an empty password is supported".to_owned()
+            }
+            ExtractFailure::Page(page) => {
+                format!("Could not extract PDF page {page}; no partial result was returned")
+            }
+        })
+    }
+}
+
+/// Page strings shared between the splitter and the writer of the current page.
+#[derive(Clone, Default)]
+struct Pages(Rc<RefCell<Vec<String>>>);
+
+impl fmt::Write for Pages {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        self.0
+            .borrow_mut()
+            .last_mut()
+            .ok_or(fmt::Error)?
+            .push_str(text);
+        Ok(())
+    }
+}
+
+impl ConvertToFmt for Pages {
+    type Writer = Self;
+    fn convert(self) -> Self {
+        self
+    }
+}
+
+/// Starts a new string and a fresh `PlainTextOutput` on every page, so a single
+/// `output_doc` traversal yields one string per page. `output_doc_page` would
+/// rebuild the whole page map for each page, which is quadratic in page count.
+struct PageSplitter {
+    pages: Pages,
+    current: PlainTextOutput<Pages>,
+}
+
+impl OutputDev for PageSplitter {
+    fn begin_page(
+        &mut self,
+        page_number: u32,
+        media_box: &MediaBox,
+        art_box: Option<(f64, f64, f64, f64)>,
+    ) -> Result<(), OutputError> {
+        self.pages.0.borrow_mut().push(String::new());
+        self.current = PlainTextOutput::new(self.pages.clone());
+        self.current.begin_page(page_number, media_box, art_box)
+    }
+    fn end_page(&mut self) -> Result<(), OutputError> {
+        self.current.end_page()
+    }
+    fn output_character(
+        &mut self,
+        trm: &Transform,
+        width: f64,
+        spacing: f64,
+        font_size: f64,
+        char: &str,
+    ) -> Result<(), OutputError> {
+        self.current
+            .output_character(trm, width, spacing, font_size, char)
+    }
+    fn begin_word(&mut self) -> Result<(), OutputError> {
+        self.current.begin_word()
+    }
+    fn end_word(&mut self) -> Result<(), OutputError> {
+        self.current.end_word()
+    }
+    fn end_line(&mut self) -> Result<(), OutputError> {
+        self.current.end_line()
+    }
 }
 
 fn extract_impl(payload: &[u8]) -> Result<Vec<String>, ExtractFailure> {
-    let mut document = Document::load_mem(payload).map_err(|_| ExtractFailure::InvalidPdf)?;
+    let document = Document::load_mem(payload).map_err(|_| ExtractFailure::InvalidPdf)?;
+    // lopdf decrypts empty-password documents while loading; anything still
+    // encrypted needs a real password.
     if document.is_encrypted() {
-        document
-            .decrypt("")
-            .map_err(|_| ExtractFailure::PasswordRequired)?;
+        return Err(ExtractFailure::PasswordRequired);
     }
-    let page_numbers: Vec<u32> = document.get_pages().keys().copied().collect();
-    let mut pages = Vec::with_capacity(page_numbers.len());
-    for page_number in page_numbers {
-        let mut text = String::new();
-        {
-            let mut output = PlainTextOutput::new(&mut text);
-            pdf_extract::output_doc_page(&document, &mut output, page_number)
-                .map_err(|_| ExtractFailure::Page(page_number))?;
-        }
-        pages.push(text);
-    }
-    Ok(pages)
+    let pages = Pages::default();
+    let mut splitter = PageSplitter {
+        pages: pages.clone(),
+        current: PlainTextOutput::new(pages.clone()),
+    };
+    output_doc(&document, &mut splitter)
+        .map_err(|_| ExtractFailure::Page(pages.0.borrow().len()))?;
+    Ok(pages.0.take())
 }
 
 /// Extract every PDF page from immutable in-memory bytes in document order.
@@ -42,20 +124,12 @@ fn extract_impl(payload: &[u8]) -> Result<Vec<String>, ExtractFailure> {
 #[pyfunction]
 fn extract_pages(py: Python<'_>, payload: &Bound<'_, PyBytes>) -> PyResult<Vec<String>> {
     let input = payload.as_bytes();
-    let result = py.detach(|| catch_unwind(AssertUnwindSafe(|| extract_impl(input))));
-    match result {
-        Ok(Ok(pages)) => Ok(pages),
-        Ok(Err(ExtractFailure::InvalidPdf)) => Err(PyValueError::new_err("Could not parse PDF")),
-        Ok(Err(ExtractFailure::PasswordRequired)) => Err(PyValueError::new_err(
-            "PDF requires a password; only an empty password is supported",
-        )),
-        Ok(Err(ExtractFailure::Page(page))) => Err(PyValueError::new_err(format!(
-            "Could not extract PDF page {page}; no partial result was returned"
-        ))),
-        Err(_) => Err(PyRuntimeError::new_err(
-            "Rust PDF extractor panicked while processing this document",
-        )),
-    }
+    let pages = py
+        .detach(|| catch_unwind(AssertUnwindSafe(|| extract_impl(input))))
+        .map_err(|_| {
+            PyRuntimeError::new_err("Rust PDF extractor panicked while processing this document")
+        })??;
+    Ok(pages)
 }
 
 #[pymodule]

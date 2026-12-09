@@ -6,13 +6,17 @@ Experimental PDF text extraction for Python, powered by Rust. Extract pages dire
 
 ## Install and use
 
-The first PyPI release has not been published yet. Install from source with Python 3.10+ and a Rust toolchain:
+Install with Python 3.10+:
+
+```sh
+python -m pip install pdf-extract-rs
+```
+
+Prebuilt wheels are available for Linux, macOS and Windows. To install from source, use a Rust 1.88+ toolchain:
 
 ```sh
 python -m pip install 'git+https://github.com/a-agmon/pdf-extract-rs.git#subdirectory=rust'
 ```
-
-After a release is published, install it with `python -m pip install pdf-extract-rs`. Prebuilt release wheels are configured for Linux, macOS and Windows.
 
 ```python
 from pathlib import Path

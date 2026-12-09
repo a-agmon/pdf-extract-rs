@@ -6,16 +6,16 @@ An experimental Python library for extracting PDF text from in-memory bytes, bac
 
 ## Installation
 
-Python 3.10 or newer with CPython is required. This project is being prepared for its first PyPI release; it has not been published yet. To install from a checkout, use Rust 1.88 or newer and a Python virtual environment:
-
-```sh
-python -m pip install ./rust
-```
-
-After a PyPI release, a compatible wheel can be installed with:
+Python 3.10 or newer with CPython is required. Install from PyPI with:
 
 ```sh
 python -m pip install pdf-extract-rs
+```
+
+Prebuilt wheels are available for Linux, macOS and Windows. To install from a checkout, use Rust 1.88 or newer and a Python virtual environment:
+
+```sh
+python -m pip install ./rust
 ```
 
 Installing a source distribution requires a Rust toolchain. Wheels contain the native extension and do not require Rust at runtime.

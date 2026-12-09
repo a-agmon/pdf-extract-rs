@@ -4,15 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing version tag, for example v0.1.0'
+        description: 'Ref to build; publishing requires an existing version tag, for example v0.1.0'
         required: true
+        default: main
         type: string
       repository:
-        description: 'Package index'
+        description: 'Build only or publish to a package index'
         required: true
-        default: testpypi
+        default: build-only
         type: choice
-        options: [testpypi, pypi]
+        options: [build-only, testpypi, pypi]
 
 permissions:
   contents: read
@@ -36,11 +37,18 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Validate tag and package versions
+      - name: Validate reference and package version
         id: version
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-        run: python scripts/check_release.py
+          BUILD_ONLY: ${{ inputs.repository == 'build-only' }}
+        run: |
+          if [[ "$BUILD_ONLY" == "true" ]]; then
+            python scripts/check_release.py --build-only
+          else
+            python scripts/check_release.py
+          fi
+        shell: bash
 
   wheels:
     needs: validate
@@ -100,8 +108,25 @@ jobs:
           path: dist/*.tar.gz
           if-no-files-found: error
 
+  metadata:
+    name: Validate distribution metadata
+    needs: [wheels, sdist]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install twine
+      - run: python -m twine check --strict dist/*
+
   publish:
-    needs: [validate, wheels, sdist]
+    if: inputs.repository != 'build-only'
+    needs: [validate, metadata]
     runs-on: ubuntu-22.04
     environment:
       name: ${{ inputs.repository }}

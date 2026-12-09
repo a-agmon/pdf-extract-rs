@@ -41,7 +41,7 @@ On the six private PDFs, the sum of the Rust medians fell from **32.303 to 31.49
 
 Only an [anonymized timing summary](benchmarks/summary.json) and the chart are included. Source PDFs, their filenames, extracted text, fingerprints, local manifests and raw reports are excluded from this repository and the Python distributions.
 
-See [measured findings](docs/findings.md) for quality comparisons and [benchmark instructions](docs/benchmark.md) to run your own corpus. Rebuild the summary from a failure-free run with `python scripts/summarize_benchmark.py --report results/comparison/benchmark.json`, then regenerate the PNG using `python scripts/plot_benchmarks.py` with Matplotlib installed.
+See [measured findings](docs/findings.md) for quality comparisons and [benchmark instructions](docs/benchmark.md) to run your own corpus. Rebuild the summary from a failure-free run with `python scripts/summarize_benchmark.py --report results/comparison/benchmark.json`, then regenerate both PNGs using `python scripts/plot_benchmarks.py --comparison-data benchmarks/review-comparison.json --scaling-data benchmarks/scaling.json` with Matplotlib installed.
 
 ## Develop
 
@@ -58,7 +58,9 @@ Tests generate their own PDFs in memory. CI runs tests on Linux, macOS and Windo
 
 ## Publish
 
-The manual [publish workflow](.github/workflows/publish.yml) builds wheels and a source distribution from a version tag, tests each wheel, then publishes to TestPyPI or PyPI using Trusted Publishing. No API token needs to be stored in the repository. The account-side Trusted Publisher setup is required before the first upload.
+Open Actions → **Publish Python library** → Run workflow. Choose **build-only** to build and test a branch or commit without publishing. To publish a version, enter its matching tag (for example `v0.1.0`) and choose **testpypi** or **pypi**. The workflow builds five native wheels and a source distribution, tests each wheel and checks the package metadata before upload.
+
+Publishing uses Trusted Publishing; no API token needs to be stored in the repository. The account-side Trusted Publisher setup is required before the first upload.
 
 Follow [release instructions](docs/releasing.md) for the exact PyPI settings and release commands. The benchmark harness is not the package published by this workflow.
 

@@ -2,6 +2,12 @@
 
 The public repository is `a-agmon/pdf-extract-rs`. The Python distribution is `pdf-extract-rs`; the import is `pdf_extract_rs`. Publish the package in `rust/`, not the benchmark project at the repository root.
 
+## Validate builds without publishing
+
+Open Actions → **Publish Python library** → Run workflow. The defaults are reference **main** and destination **build-only**. This accepts a branch, commit or tag, pins the build jobs to its resolved commit, builds five wheels and an sdist, tests each wheel, and checks all distribution metadata with Twine. The artifacts remain available in the workflow run.
+
+Build-only skips the entire publishing job: it does not enter a publishing environment or request an OIDC token. It requires no PyPI account setup and does not verify Trusted Publisher authentication. Actual uploads require a matching version tag and an explicit **testpypi** or **pypi** selection.
+
 ## One-time account setup
 
 Create a PyPI account with two-factor authentication if you do not already have one. TestPyPI uses a separate account. Configure [pending Trusted Publishers](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) before the first release. A pending publisher does not reserve a package name.
@@ -41,7 +47,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Tagging alone does not publish. Open Actions → **Publish Python library** → Run workflow. Use the default `main` workflow branch, enter `v0.1.0` as the tag, and choose **testpypi** first. The workflow verifies the tag against the package version, fixes all build jobs to the same commit, builds five native wheels plus an sdist, and runs the library tests against each built wheel before upload.
+Tagging alone does not publish. Open Actions → **Publish Python library** → Run workflow. Use the default `main` workflow branch, replace the reference with `v0.1.0`, and explicitly choose **testpypi** first. Publishing accepts only an existing `v<version>` tag matching `rust/Cargo.toml`, rather than a branch or arbitrary commit. The workflow verifies that tag, fixes all build jobs to the same commit, builds five native wheels plus an sdist, runs the library tests against each wheel, and checks all distribution metadata before upload.
 
 Wheel targets are Linux x86_64/aarch64 with manylinux2014 compatibility, macOS x86_64/aarch64, and Windows x86_64. Standard CPython 3.10+ uses the stable ABI; there is no free-threaded wheel target in this initial setup. Platform builds must pass in GitHub Actions before those wheels are considered validated.
 

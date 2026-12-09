@@ -1,0 +1,6 @@
+{
+  "files": [
+    {"id": "document-one", "path": "/absolute/path/to/one.pdf"},
+    {"id": "document-two", "path": "/absolute/path/to/two.pdf"}
+  ]
+}

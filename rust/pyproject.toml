@@ -1,0 +1,44 @@
+[build-system]
+requires = ["maturin>=1.12.2,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pdf-extract-rs"
+version = "0.1.0"
+description = "Experimental in-memory PDF text extraction for Python, powered by Rust"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.txt"]
+requires-python = ">=3.10"
+keywords = ["pdf", "text-extraction", "rust", "pyo3"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/a-agmon/pdf-extract-rs"
+Repository = "https://github.com/a-agmon/pdf-extract-rs"
+Issues = "https://github.com/a-agmon/pdf-extract-rs/issues"
+
+[tool.maturin]
+features = ["extension-module"]
+module-name = "pdf_extract_rs._native"
+python-source = "python"
+include = [{ path = "Cargo.lock", format = "sdist" }]
+exclude = ["**/*.pdf", "**/__pycache__/**", "**/*.pyc"]
+
+[tool.maturin.sbom]
+# Automatic Rust SBOMs embed absolute checkout paths. Cargo.lock remains in the sdist.
+rust = false
+

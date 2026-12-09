@@ -1,0 +1,16 @@
+.venv/
+.cache/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+*.so
+*.dylib
+rust/target/
+results/
+tmp/
+corpus.local.json
+*.pdf
+*.PDF
+dist/
+.DS_Store
+*.local.json

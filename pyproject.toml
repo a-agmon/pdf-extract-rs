@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pdf-extraction-bench"
+version = "0.1.0"
+description = "Repeatable in-memory PDF text extraction benchmarks"
+requires-python = ">=3.10"
+dependencies = ["pypdf>=6,<8"]
+
+[project.optional-dependencies]
+native = ["pypdfium2>=4.30,<6"]
+rust = ["pdf-extract-rs==0.1.0"]
+dev = ["pytest>=8", "maturin>=1.12.2,<2"]
+
+[tool.uv.sources]
+pdf-extract-rs = {path = "rust"}
+
+[project.scripts]
+pdf-bench = "pdf_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pdf_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

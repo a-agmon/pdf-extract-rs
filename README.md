@@ -1,0 +1,60 @@
+# pdf-extract-rs
+
+Experimental PDF text extraction for Python, powered by Rust. Extract pages directly from in-memory PDF bytes, with Rust processing outside the Python GIL.
+
+**Status: alpha.** The current engine returns Hebrew words in reversed character order relative to pypdf on the benchmark corpus. Validate text direction, reading order and table associations before using it in production. There is no OCR or table reconstruction.
+
+## Install and use
+
+The first PyPI release has not been published yet. Install from source with Python 3.10+ and a Rust toolchain:
+
+```sh
+python -m pip install 'git+https://github.com/a-agmon/pdf-extract-rs.git#subdirectory=rust'
+```
+
+After a release is published, install it with `python -m pip install pdf-extract-rs`. Prebuilt release wheels are configured for Linux, macOS and Windows.
+
+```python
+from pathlib import Path
+from pdf_extract_rs import extract_pages, extract_text
+
+payload = Path("example.pdf").read_bytes()
+pages: list[str] = extract_pages(payload)
+text: str = extract_text(payload)  # Page strings joined with a newline.
+```
+
+Each call parses a fresh document. Page order and blank pages are preserved. Input is immutable `bytes`; password-protected PDFs requiring a nonempty password are unsupported. Parse/page failures raise `ValueError`, and recoverable native panics raise `RuntimeError`. See the [library documentation](rust/README.md) for API and limitations.
+
+## Benchmarks
+
+![Median PDF extraction times for pypdf, PDFium and Rust on six anonymous PDFs](docs/assets/benchmark.png)
+
+Twenty measured repetitions after three warmups per document/backend, using fresh parsing of preloaded bytes. The corpus contains 15 pages across six PDFs. Imports, file reads and diagnostic comparisons are outside the timer; parsing, extraction, returning strings and explicit cleanup are included.
+
+The Rust prototype was **5.5–8.7x faster than pypdf** on this corpus. PDFium had similar aggregate latency. These compare extraction engines, and do not isolate Python-versus-Rust language overhead. They measure speed, not equivalent text quality.
+
+Only an [anonymized timing summary](benchmarks/summary.json) and the chart are included. Source PDFs, their filenames, extracted text, fingerprints, local manifests and raw reports are excluded from this repository and the Python distributions.
+
+See [measured findings](docs/findings.md) for quality comparisons and [benchmark instructions](docs/benchmark.md) to run your own corpus. Regenerate the PNG using `python scripts/plot_benchmarks.py` with Matplotlib installed.
+
+## Develop
+
+The repository keeps the installable library in `rust/` and the Python benchmark harness in `src/pdf_bench/`.
+
+```sh
+uv sync --locked --extra dev --extra native --extra rust
+uv run --no-sync pytest -q
+cargo test --manifest-path rust/Cargo.toml --locked
+```
+
+Tests generate their own PDFs in memory. CI runs tests on Linux, macOS and Windows. The extension targets the standard CPython stable ABI from Python 3.10; free-threaded Python is not currently a release target.
+
+## Publish
+
+The manual [publish workflow](.github/workflows/publish.yml) builds wheels and a source distribution from a version tag, tests each wheel, then publishes to TestPyPI or PyPI using Trusted Publishing. No API token needs to be stored in the repository. The account-side Trusted Publisher setup is required before the first upload.
+
+Follow [release instructions](docs/releasing.md) for the exact PyPI settings and release commands. The benchmark harness is not the package published by this workflow.
+
+## License
+
+[MIT](LICENSE). The Rust engine and its dependencies retain their respective license notices.

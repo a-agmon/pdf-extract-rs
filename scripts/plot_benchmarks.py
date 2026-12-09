@@ -55,6 +55,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', type=Path, default=Path('benchmarks/summary.json'))
     parser.add_argument('--output', type=Path, default=Path('docs/assets/benchmark.png'))
+    parser.add_argument('--comparison-data', type=Path, help='Optional before/after timings on the same local PDFs')
     parser.add_argument('--scaling-data', type=Path, help='Optional generated-PDF before/after timings')
     parser.add_argument('--scaling-output', type=Path, default=Path('docs/assets/scaling.png'))
     args = parser.parse_args()
@@ -62,14 +63,30 @@ def main():
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 12})
     fig, ax = plt.subplots(figsize=(13, 8.5), facecolor='#f7f9fc')
     ax.set_facecolor('#f7f9fc')
-    colors = {'pypdf': '#65758b', 'pdfium': '#1778b8', 'rust': '#e16c32'}
-    labels = {'pypdf': 'pypdf', 'pdfium': 'PDFium (pypdfium2)', 'rust': 'Rust (pdf-extract)'}
+    comparison = json.loads(args.comparison_data.read_text()) if args.comparison_data else None
+    series = [
+        ('pypdf', '#65758b', 'pypdf', [row['median_ms']['pypdf'] for row in data['documents']]),
+        ('pdfium', '#1778b8', 'PDFium', [row['median_ms']['pdfium'] for row in data['documents']]),
+    ]
+    if comparison:
+        if [(row['id'], row['pages']) for row in comparison['documents']] != [
+            (row['id'], row['pages']) for row in data['documents']
+        ]:
+            raise ValueError('Before/after comparison does not match the plotted documents')
+        for reference, row in zip(comparison['documents'], data['documents'], strict=True):
+            if reference['engines']['rust']['after_ms'] != row['median_ms']['rust']:
+                raise ValueError('Before/after comparison does not match the updated Rust timings')
+        series.append(('rust_before', '#efb18a', 'Rust before patch',
+                       [row['engines']['rust']['before_ms'] for row in comparison['documents']]))
+    series.append(('rust', '#e16c32', 'Rust after patch' if comparison else 'Rust',
+                   [row['median_ms']['rust'] for row in data['documents']]))
     y = np.arange(len(data['documents']))
-    for offset, name in zip([-.24, 0, .24], labels, strict=True):
-        values = [row['median_ms'][name] for row in data['documents']]
-        ax.barh(y + offset, values, height=.20, color=colors[name], label=labels[name], zorder=3)
+    offsets = np.linspace(-.27, .27, len(series))
+    for offset, (_, color, label, values) in zip(offsets, series, strict=True):
+        ax.barh(y + offset, values, height=.145 if comparison else .20, color=color, label=label, zorder=3)
         for row, value in enumerate(values):
-            ax.text(value * 1.06, row + offset, f'{value:.2f} ms', va='center', fontsize=10, color='#223147')
+            label = f'{value:.3f} ms' if value < 1 else f'{value:.2f} ms'
+            ax.text(value * 1.06, row + offset, label, va='center', fontsize=10, color='#223147')
     ax.set_yticks(y, [f"{row['id']}  |  {row['pages']} {'page' if row['pages'] == 1 else 'pages'}"
                       for row in data['documents']])
     ax.invert_yaxis()
@@ -85,17 +102,24 @@ def main():
         spine.set_visible(False)
     ax.tick_params(axis='both', length=0, pad=10, colors='#405169')
     ax.set_xlabel('Median milliseconds per complete PDF (log scale) — lower is better', labelpad=16, color='#405169')
-    fig.text(.07, .945, 'PDF text extraction benchmarks', fontsize=25, fontweight='bold', color='#12233d')
+    fig.text(.07, .945, 'Six private PDFs: local extraction timings',
+             fontsize=23, fontweight='bold', color='#12233d')
     subtitle = (f"{data['repeats']} measured runs after {data['warmups']} warmups"
                 " · Fresh parsing of in-memory bytes · Sequential worker")
     fig.text(.07, .902, subtitle, color='#52637b', fontsize=12)
-    ax.legend(loc='lower left', bbox_to_anchor=(-.01, 1.025), ncol=3, frameon=False, fontsize=11)
+    ax.legend(loc='lower left', bbox_to_anchor=(-.01, 1.025), ncol=len(series), frameon=False, fontsize=10)
+    if comparison:
+        before = sum(row['engines']['rust']['before_ms'] for row in comparison['documents'])
+        after = sum(row['engines']['rust']['after_ms'] for row in comparison['documents'])
+        note = (f'Rust patch: summed medians {before:.2f} → {after:.2f} ms'
+                f' ({(1 - after / before) * 100:.1f}% lower). Small change; separate sequential runs.')
+        fig.text(.07, .112, note, fontsize=10, color='#52637b')
     caveat = 'Speed does not establish text quality: the Rust prototype has Hebrew word-direction differences.'
     fig.text(.07, .075, caveat, fontsize=11, fontweight='bold', color='#9d4825')
     footer = (f"Python {data['python']} · {data['platform']} · pypdf {data['versions']['pypdf']}"
               f" · pypdfium2 {data['versions']['pdfium']} · {data['rust_engine']} · {data['date']}")
     fig.text(.07, .043, footer, fontsize=9, color='#62728a')
-    fig.subplots_adjust(left=.17, right=.94, top=.80, bottom=.19)
+    fig.subplots_adjust(left=.17, right=.94, top=.80, bottom=.24 if comparison else .19)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output, dpi=180, facecolor=fig.get_facecolor(), metadata={'Software': 'Matplotlib'})
     plt.close(fig)

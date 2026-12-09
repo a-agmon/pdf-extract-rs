@@ -30,7 +30,7 @@ The [public summary](../benchmarks/summary.json) includes medians and p95. The [
 | PDF E | 0.418 | 0.401 | 1.04x |
 | PDF F | 0.445 | 0.449 | 0.99x |
 
-The original corpus is only one to five pages per file. Changes of approximately -1% to +4% are small enough to treat as normal run-to-run variation. The page-map optimization primarily helps documents with many pages. Before/after wheels ran in separate sequential benchmark runs, so small differences are not evidence of a performance regression or improvement.
+The sum of the Rust medians fell from 32.303 to 31.491 ms, a measured 2.5% reduction (0.811 ms). This is a sum of per-document medians, not a separately measured batch. The original corpus is only one to five pages per file. Changes of approximately -1% to +4% are small enough to treat as normal run-to-run variation. The page-map optimization primarily helps documents with many pages. Before/after wheels ran in separate sequential benchmark runs, so small differences are not evidence of a performance regression or improvement.
 
 ## Large generated PDFs
 

@@ -116,7 +116,9 @@ uv run --no-sync python scripts/benchmark_scaling.py \
   --after-python /path/to/after-venv/bin/python \
   --before-ref <previous-commit> --after-ref <updated-commit> \
   --pages 5 200 3000 --repeats 5 --warmups 1 --output benchmarks/scaling.json
-python scripts/plot_benchmarks.py --scaling-data benchmarks/scaling.json
+python scripts/plot_benchmarks.py \
+  --comparison-data benchmarks/review-comparison.json \
+  --scaling-data benchmarks/scaling.json
 ```
 
 The script generates ASCII-only PDFs locally and deletes them after measurement. Worker startup, imports, disk reads and equality checks are excluded from timings. Each measured call parses a fresh document and returns all page strings. It refuses debug builds, missing/unstable pages and any before/after output mismatch. The public scaling JSON contains generated-fixture timings and hashes, without private document data.

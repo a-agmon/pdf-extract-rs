@@ -35,6 +35,8 @@ The Rust prototype was **5.5–8.8x faster than pypdf** on this corpus. PDFium h
 
 The single-pass optimization leaves the short-document corpus effectively unchanged, while a generated 3,000-page PDF improved from **1,625 ms to 70 ms (23.1x)** with identical output. These generated fixtures contain one ASCII line per page and do not predict production latency.
 
+On the six private PDFs, the sum of the Rust medians fell from **32.303 to 31.491 ms (2.5%)**. Individual changes ranged from 4.1% faster to 0.8% slower across two sequential benchmark runs; these small differences do not establish a statistically significant gain. The orange bars show Rust before and after the patch.
+
 ![Before and after single-pass extraction on generated PDFs](docs/assets/scaling.png)
 
 Only an [anonymized timing summary](benchmarks/summary.json) and the chart are included. Source PDFs, their filenames, extracted text, fingerprints, local manifests and raw reports are excluded from this repository and the Python distributions.

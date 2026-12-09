@@ -136,7 +136,15 @@ fn extract_pages(py: Python<'_>, payload: &Bound<'_, PyBytes>) -> PyResult<Vec<S
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(extract_pages, module)?)?;
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
-    module.add("__backend__", "pdf-extract 0.12.1 (lopdf)")?;
+    module.add(
+        "__backend__",
+        concat!(
+            "pdf-extract ",
+            env!("PDF_EXTRACT_VERSION"),
+            " / lopdf ",
+            env!("LOPDF_VERSION")
+        ),
+    )?;
     module.add("__release_build__", !cfg!(debug_assertions))?;
     Ok(())
 }

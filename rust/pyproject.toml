@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pdf-extract-rs"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Experimental in-memory PDF text extraction for Python, powered by Rust"
 readme = "README.md"
 license = "MIT"
@@ -32,7 +32,6 @@ Repository = "https://github.com/a-agmon/pdf-extract-rs"
 Issues = "https://github.com/a-agmon/pdf-extract-rs/issues"
 
 [tool.maturin]
-features = ["extension-module"]
 module-name = "pdf_extract_rs._native"
 python-source = "python"
 include = [{ path = "Cargo.lock", format = "sdist" }]

@@ -22,7 +22,7 @@ The matching `pypi` and `testpypi` environments must exist in the repository's S
 
 ## Prepare a release
 
-Set the same version in `rust/pyproject.toml` and `rust/Cargo.toml`. The native module gets its version from Cargo. Update `rust/Cargo.lock` with Cargo and the root `uv.lock` with `uv lock` when the local package version changes. The benchmark project has its own separate version.
+Set the version in `rust/Cargo.toml`. It is the only place: maturin reads the Python package version from Cargo, and so does the native module. Update `rust/Cargo.lock` with Cargo afterwards. The benchmark project has its own separate version.
 
 Run validation and commit the release changes:
 
@@ -41,7 +41,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Tagging alone does not publish. Open Actions → **Publish Python library** → Run workflow. Use the default `main` workflow branch, enter `v0.1.0` as the tag, and choose **testpypi** first. The workflow verifies the tag and both package versions, fixes all build jobs to the same commit, builds five native wheels plus an sdist, and runs the library tests against each built wheel before upload.
+Tagging alone does not publish. Open Actions → **Publish Python library** → Run workflow. Use the default `main` workflow branch, enter `v0.1.0` as the tag, and choose **testpypi** first. The workflow verifies the tag against the package version, fixes all build jobs to the same commit, builds five native wheels plus an sdist, and runs the library tests against each built wheel before upload.
 
 Wheel targets are Linux x86_64/aarch64 with manylinux2014 compatibility, macOS x86_64/aarch64, and Windows x86_64. Standard CPython 3.10+ uses the stable ABI; there is no free-threaded wheel target in this initial setup. Platform builds must pass in GitHub Actions before those wheels are considered validated.
 

@@ -6,7 +6,7 @@ An experimental Python library for extracting PDF text from in-memory bytes, bac
 
 ## Installation
 
-Python 3.10 or newer with CPython is required. This project is being prepared for its first PyPI release; it has not been published yet. To install from a checkout, use Rust 1.92 or newer and a Python virtual environment:
+Python 3.10 or newer with CPython is required. This project is being prepared for its first PyPI release; it has not been published yet. To install from a checkout, use Rust 1.88 or newer and a Python virtual environment:
 
 ```sh
 python -m pip install ./rust
@@ -52,7 +52,7 @@ Each function reparses the document on each call. `extract_text` calls `extract_
 - Panic recovery does not contain process aborts, stack overflows, or resource exhaustion. Use an isolated worker with resource and time limits when processing untrusted documents.
 - Output depends on the PDF's font encodings and Unicode maps. This is not a drop-in guarantee of pypdf text equivalence.
 
-The engine is `pdf-extract` 0.12.1 with `lopdf` 0.42.0. Python bindings use PyO3 and maturin. The module exposes `__version__`, `__backend__`, and `__release_build__` for diagnostics. Performance comparisons should use an optimized release build.
+The engine is `pdf-extract` 0.12.1 with `lopdf` 0.42.0. Python bindings use PyO3 and maturin. The module exposes `__version__`, `__backend__`, and `__release_build__` for diagnostics; `__backend__` reports the engine versions locked in `Cargo.lock`. Performance comparisons should use an optimized release build.
 
 ## Benchmark
 

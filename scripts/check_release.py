@@ -1,4 +1,4 @@
-"""Validate a release tag against the package metadata (Python 3.11+)."""
+"""Validate a release tag against the package version (Python 3.11+)."""
 import os
 from pathlib import Path
 import subprocess
@@ -7,12 +7,11 @@ import tomllib
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    project = tomllib.loads((root / 'rust/pyproject.toml').read_text())['project']
-    cargo = tomllib.loads((root / 'rust/Cargo.toml').read_text())['package']
-    version = project['version']
+    # maturin takes the Python package version from Cargo.toml, so there is one version to check.
+    version = tomllib.loads((root / 'rust/Cargo.toml').read_text())['package']['version']
     tag = os.environ['RELEASE_TAG']
-    if tag != f'v{version}' or cargo['version'] != version:
-        raise SystemExit('Tag, Python package version and Cargo version must agree')
+    if tag != f'v{version}':
+        raise SystemExit(f'Tag {tag} does not match Cargo package version {version}')
     sha = subprocess.check_output(['git', 'rev-parse', f'refs/tags/{tag}^{{commit}}'], cwd=root, text=True).strip()
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     if sha != head:

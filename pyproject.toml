@@ -11,7 +11,7 @@ dependencies = ["pypdf>=6,<8"]
 
 [project.optional-dependencies]
 native = ["pypdfium2>=4.30,<6"]
-rust = ["pdf-extract-rs==0.1.0"]
+rust = ["pdf-extract-rs"]
 dev = ["pytest>=8", "maturin>=1.12.2,<2"]
 
 [tool.uv.sources]

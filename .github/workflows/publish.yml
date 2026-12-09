@@ -82,7 +82,7 @@ jobs:
         run: |
           python -m pip install --no-index --find-links dist "pdf-extract-rs==$PACKAGE_VERSION"
           python -m pip install pytest pypdf
-          python -m pytest tests/test_library.py -q
+          python -m pytest tests/test_library.py tests/test_rtl.py -q
         shell: bash
       - uses: actions/upload-artifact@v6
         with:

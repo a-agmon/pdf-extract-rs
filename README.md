@@ -29,6 +29,21 @@ text: str = extract_text(payload)  # Page strings joined with a newline.
 
 Each call parses a fresh document. Page order and blank pages are preserved. Input is immutable `bytes`; password-protected PDFs requiring a nonempty password are unsupported. Parse/page failures raise `ValueError`, and recoverable native panics raise `RuntimeError`. See the [library documentation](rust/README.md) for API and limitations.
 
+## Hebrew run normalization (unreleased)
+
+The published `0.1.0` release preserves PDF drawing order. This development branch adds an opt-in correction for horizontal Hebrew runs:
+
+```python
+pages = extract_pages(payload, rtl_mode="normalize")
+text = extract_text(payload, rtl_mode="normalize")
+```
+
+The default `rtl_mode="preserve"` keeps existing output unchanged. Normalization uses glyph positions, keeps English/numeric runs intact, and preserves Unicode mappings and Hebrew vowel points. It preserves right-to-left-positioned runs and leaves unsupported orientations unchanged. It does not reconstruct paragraphs, columns or tables, and glyph geometry alone cannot determine every producer's text-order convention.
+
+This option is **not available in the PyPI 0.1.0 release**. The six-document local evaluation improved Hebrew-word F1 against pypdf from 0.000–0.009 to 0.843–0.984; this is agreement, not an accuracy score. Every English/numeric sequence, character count and page count was preserved. Spot-check reading order and label/value associations against the source before using the option for production.
+
+See [implementation, tests and measured limits](docs/hebrew-text-order.md).
+
 ## Benchmarks
 
 ![Median PDF extraction times for pypdf, PDFium and Rust on six anonymous PDFs](docs/assets/benchmark.png)

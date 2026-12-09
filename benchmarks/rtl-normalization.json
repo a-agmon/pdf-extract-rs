@@ -1,0 +1,377 @@
+{
+  "description": "Anonymous local-corpus diagnostics; pypdf agreement is not accuracy.",
+  "engine": "pdf-extract 0.12.1 / lopdf 0.42.0",
+  "version": "0.1.0",
+  "environment": {
+    "python": "3.11.10",
+    "platform": "macOS",
+    "machine": "arm64"
+  },
+  "repeats": 20,
+  "warmups": 3,
+  "diagnostics": [
+    {
+      "document": "PDF 1",
+      "pages": 5,
+      "agreement": {
+        "preserve": {
+          "hebrew_token_f1_vs_pypdf": 0.003883495145631068,
+          "mean_ordered_token_similarity": 0.34700621502505447
+        },
+        "normalize": {
+          "hebrew_token_f1_vs_pypdf": 0.9461426491994177,
+          "mean_ordered_token_similarity": 0.45575368296028823
+        }
+      },
+      "english_sequence_unchanged": true,
+      "numeric_sequence_unchanged": true,
+      "character_counts_unchanged": true,
+      "hebrew_characters": 5207
+    },
+    {
+      "document": "PDF 2",
+      "pages": 4,
+      "agreement": {
+        "preserve": {
+          "hebrew_token_f1_vs_pypdf": 0.008957133717210493,
+          "mean_ordered_token_similarity": 0.3355577888386136
+        },
+        "normalize": {
+          "hebrew_token_f1_vs_pypdf": 0.969309462915601,
+          "mean_ordered_token_similarity": 0.40633712862359384
+        }
+      },
+      "english_sequence_unchanged": true,
+      "numeric_sequence_unchanged": true,
+      "character_counts_unchanged": true,
+      "hebrew_characters": 3892
+    },
+    {
+      "document": "PDF 3",
+      "pages": 2,
+      "agreement": {
+        "preserve": {
+          "hebrew_token_f1_vs_pypdf": 0.0,
+          "mean_ordered_token_similarity": 0.33136663887641893
+        },
+        "normalize": {
+          "hebrew_token_f1_vs_pypdf": 0.9337539432176656,
+          "mean_ordered_token_similarity": 0.42945552491502603
+        }
+      },
+      "english_sequence_unchanged": true,
+      "numeric_sequence_unchanged": true,
+      "character_counts_unchanged": true,
+      "hebrew_characters": 766
+    },
+    {
+      "document": "PDF 4",
+      "pages": 2,
+      "agreement": {
+        "preserve": {
+          "hebrew_token_f1_vs_pypdf": 0.007547169811320755,
+          "mean_ordered_token_similarity": 0.10368791513829681
+        },
+        "normalize": {
+          "hebrew_token_f1_vs_pypdf": 0.9836477987421384,
+          "mean_ordered_token_similarity": 0.9737335183900069
+        }
+      },
+      "english_sequence_unchanged": true,
+      "numeric_sequence_unchanged": true,
+      "character_counts_unchanged": true,
+      "hebrew_characters": 1881
+    },
+    {
+      "document": "PDF 5",
+      "pages": 1,
+      "agreement": {
+        "preserve": {
+          "hebrew_token_f1_vs_pypdf": 0.0,
+          "mean_ordered_token_similarity": 0.4104803493449782
+        },
+        "normalize": {
+          "hebrew_token_f1_vs_pypdf": 0.8429752066115702,
+          "mean_ordered_token_similarity": 0.8296943231441049
+        }
+      },
+      "english_sequence_unchanged": true,
+      "numeric_sequence_unchanged": true,
+      "character_counts_unchanged": true,
+      "hebrew_characters": 286
+    },
+    {
+      "document": "PDF 6",
+      "pages": 1,
+      "agreement": {
+        "preserve": {
+          "hebrew_token_f1_vs_pypdf": 0.0,
+          "mean_ordered_token_similarity": 0.3562753036437247
+        },
+        "normalize": {
+          "hebrew_token_f1_vs_pypdf": 0.8671328671328671,
+          "mean_ordered_token_similarity": 0.8178137651821862
+        }
+      },
+      "english_sequence_unchanged": true,
+      "numeric_sequence_unchanged": true,
+      "character_counts_unchanged": true,
+      "hebrew_characters": 353
+    }
+  ],
+  "timings": [
+    {
+      "document": "PDF 1",
+      "backend": "pypdf",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 98.5507915,
+        "mean": 99.1443271,
+        "min": 94.866792,
+        "max": 105.658,
+        "p95": 105.4325726,
+        "stdev": 3.4227324837855546
+      }
+    },
+    {
+      "document": "PDF 1",
+      "backend": "preserve",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 11.817792,
+        "mean": 11.824225,
+        "min": 11.103375,
+        "max": 12.356458,
+        "p95": 12.317389250000002,
+        "stdev": 0.35135978346178964
+      }
+    },
+    {
+      "document": "PDF 1",
+      "backend": "normalize",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 12.3675415,
+        "mean": 12.4503375,
+        "min": 11.5935,
+        "max": 13.459542,
+        "p95": 13.1245872,
+        "stdev": 0.4376926162664365
+      }
+    },
+    {
+      "document": "PDF 2",
+      "backend": "pypdf",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 70.178479,
+        "mean": 69.72945415,
+        "min": 65.87975,
+        "max": 74.440833,
+        "p95": 71.84614645,
+        "stdev": 2.0534760792958964
+      }
+    },
+    {
+      "document": "PDF 2",
+      "backend": "preserve",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 9.015729499999999,
+        "mean": 9.0965499,
+        "min": 8.381958,
+        "max": 11.057667,
+        "p95": 9.993784800000002,
+        "stdev": 0.6104343419454795
+      }
+    },
+    {
+      "document": "PDF 2",
+      "backend": "normalize",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 9.4399165,
+        "mean": 9.4832438,
+        "min": 8.82125,
+        "max": 10.54475,
+        "p95": 10.0764798,
+        "stdev": 0.4124481321013016
+      }
+    },
+    {
+      "document": "PDF 3",
+      "backend": "pypdf",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 17.839416999999997,
+        "mean": 17.8389001,
+        "min": 16.974417,
+        "max": 19.332542,
+        "p95": 18.77212085,
+        "stdev": 0.5542117439172317
+      }
+    },
+    {
+      "document": "PDF 3",
+      "backend": "preserve",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 3.2729584999999997,
+        "mean": 3.26685825,
+        "min": 2.998875,
+        "max": 3.538208,
+        "p95": 3.46782915,
+        "stdev": 0.1512683610579051
+      }
+    },
+    {
+      "document": "PDF 3",
+      "backend": "normalize",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 3.3102080000000003,
+        "mean": 3.34992715,
+        "min": 3.060375,
+        "max": 3.874167,
+        "p95": 3.7393857500000003,
+        "stdev": 0.19548487991180857
+      }
+    },
+    {
+      "document": "PDF 4",
+      "backend": "pypdf",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 47.9712495,
+        "mean": 47.99456885,
+        "min": 45.5175,
+        "max": 51.73175,
+        "p95": 50.7226524,
+        "stdev": 1.713967878573859
+      }
+    },
+    {
+      "document": "PDF 4",
+      "backend": "preserve",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 5.606854,
+        "mean": 5.61596045,
+        "min": 5.189084,
+        "max": 6.068875,
+        "p95": 6.0170601,
+        "stdev": 0.26678054624974645
+      }
+    },
+    {
+      "document": "PDF 4",
+      "backend": "normalize",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 5.770437,
+        "mean": 5.9034602,
+        "min": 5.505875,
+        "max": 6.457541,
+        "p95": 6.457541,
+        "stdev": 0.34909273743182073
+      }
+    },
+    {
+      "document": "PDF 5",
+      "backend": "pypdf",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 3.410771,
+        "mean": 3.4124791,
+        "min": 3.096167,
+        "max": 3.854166,
+        "p95": 3.6383982,
+        "stdev": 0.19258545757714937
+      }
+    },
+    {
+      "document": "PDF 5",
+      "backend": "preserve",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 0.39402099999999995,
+        "mean": 0.39800435,
+        "min": 0.348542,
+        "max": 0.593875,
+        "p95": 0.44520000000000015,
+        "stdev": 0.05301736406645717
+      }
+    },
+    {
+      "document": "PDF 5",
+      "backend": "normalize",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 0.429813,
+        "mean": 0.43509795,
+        "min": 0.387375,
+        "max": 0.50975,
+        "p95": 0.5080875,
+        "stdev": 0.03460669474701619
+      }
+    },
+    {
+      "document": "PDF 6",
+      "backend": "pypdf",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 3.657937,
+        "mean": 3.7057708,
+        "min": 3.483875,
+        "max": 4.216584,
+        "p95": 4.160018150000001,
+        "stdev": 0.20286587150409457
+      }
+    },
+    {
+      "document": "PDF 6",
+      "backend": "preserve",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 0.40147900000000003,
+        "mean": 0.4041562,
+        "min": 0.353083,
+        "max": 0.498959,
+        "p95": 0.44176045,
+        "stdev": 0.033312752258114704
+      }
+    },
+    {
+      "document": "PDF 6",
+      "backend": "normalize",
+      "successes": 20,
+      "total_ms": {
+        "n": 20,
+        "median": 0.47704199999999997,
+        "mean": 0.47287715,
+        "min": 0.40725,
+        "max": 0.530584,
+        "p95": 0.51870805,
+        "stdev": 0.032787169418081824
+      }
+    }
+  ],
+  "status": "Unreleased opt-in prototype on fix/hebrew-text-order; not in PyPI 0.1.0"
+}

@@ -41,3 +41,19 @@ exclude = ["**/*.pdf", "**/__pycache__/**", "**/*.pyc"]
 # Automatic Rust SBOMs embed absolute checkout paths. Cargo.lock remains in the sdist.
 rust = false
 
+[tool.uv]
+# Rust or wrapper-only edits must invalidate a locally cached native wheel.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "build.rs" },
+    { file = "src/**/*.rs" },
+    { file = "python/**/*.py" },
+    { file = "python/**/*.pyi" },
+    { file = "python/**/py.typed" },
+    { file = "README.md" },
+    { file = "LICENSE" },
+    { file = "THIRD_PARTY_NOTICES.txt" },
+]
+

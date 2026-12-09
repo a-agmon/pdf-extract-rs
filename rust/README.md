@@ -42,7 +42,20 @@ def handle_pdf(payload: bytes) -> str:
     return extract_text(payload)
 ```
 
-Each function reparses the document on each call. `extract_text` calls `extract_pages` once and joins the returned strings. Rust processing releases Python's GIL; output conversion and the join still run through Python. This package performs no OCR, so scanned pages without an existing text layer normally yield empty text. It adds no table reconstruction, layout cleanup, or reading-order normalization.
+Each function reparses the document on each call. `extract_text` calls `extract_pages` once and joins the returned strings. Rust processing releases Python's GIL; output conversion and the join still run through Python. This package performs no OCR, so scanned pages without an existing text layer normally yield empty text. It adds no table reconstruction or paragraph/column layout cleanup. The default preserves drawing order.
+
+## Hebrew run normalization (unreleased)
+
+The published `0.1.0` release preserves PDF drawing order. This development branch adds an opt-in correction for horizontal Hebrew runs:
+
+```python
+pages = extract_pages(payload, rtl_mode="normalize")
+text = extract_text(payload, rtl_mode="normalize")
+```
+
+The default `rtl_mode="preserve"` keeps existing output unchanged. Normalization uses glyph positions, keeps English/numeric runs intact, and preserves Unicode mappings and Hebrew vowel points. It preserves right-to-left-positioned runs and leaves unsupported orientations unchanged. It does not reconstruct paragraphs, columns or tables, and glyph geometry alone cannot determine every producer's text-order convention.
+
+This option is **not available in the PyPI 0.1.0 release**. The six-document local evaluation improved Hebrew-word F1 against pypdf from 0.000–0.009 to 0.843–0.984; this is agreement, not an accuracy score. Every English/numeric sequence, character count and page count was preserved. Spot-check reading order and label/value associations against the source before using the option for production.
 
 ## Errors and limitations
 

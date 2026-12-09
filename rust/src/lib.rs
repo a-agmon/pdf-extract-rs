@@ -11,6 +11,8 @@ use std::fmt;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::rc::Rc;
 
+mod rtl;
+
 #[derive(Debug)]
 enum ExtractFailure {
     InvalidPdf,
@@ -60,6 +62,9 @@ impl ConvertToFmt for Pages {
 struct PageSplitter {
     pages: Pages,
     current: PlainTextOutput<Pages>,
+    normalize_rtl: bool,
+    glyphs: Vec<rtl::Glyph>,
+    word_start: bool,
 }
 
 impl OutputDev for PageSplitter {
@@ -71,10 +76,18 @@ impl OutputDev for PageSplitter {
     ) -> Result<(), OutputError> {
         self.pages.0.borrow_mut().push(String::new());
         self.current = PlainTextOutput::new(self.pages.clone());
+        self.glyphs.clear();
+        self.word_start = true;
         self.current.begin_page(page_number, media_box, art_box)
     }
     fn end_page(&mut self) -> Result<(), OutputError> {
-        self.current.end_page()
+        self.current.end_page()?;
+        if self.normalize_rtl {
+            let mut pages = self.pages.0.borrow_mut();
+            let page = pages.last_mut().expect("page started before ending");
+            *page = rtl::normalize(page, &self.glyphs);
+        }
+        Ok(())
     }
     fn output_character(
         &mut self,
@@ -85,9 +98,34 @@ impl OutputDev for PageSplitter {
         char: &str,
     ) -> Result<(), OutputError> {
         self.current
-            .output_character(trm, width, spacing, font_size, char)
+            .output_character(trm, width, spacing, font_size, char)?;
+        if self.normalize_rtl {
+            let end = self.pages.0.borrow().last().expect("page started").len();
+            let size = font_size.abs() * trm.m11.hypot(trm.m12);
+            self.glyphs.push(rtl::Glyph {
+                start: end - char.len(),
+                end,
+                x: trm.m31,
+                y: trm.m32,
+                size,
+                horizontal: font_size > 0.0
+                    && size.is_finite()
+                    && size > 0.0
+                    && trm.m31.is_finite()
+                    && trm.m32.is_finite()
+                    && trm.m22.is_finite()
+                    && trm.m11 > 0.0
+                    && trm.m22 > 0.0
+                    && trm.m12.abs() < 1e-6
+                    && trm.m21.abs() < 1e-6,
+                word_start: self.word_start,
+            });
+        }
+        self.word_start = false;
+        Ok(())
     }
     fn begin_word(&mut self) -> Result<(), OutputError> {
+        self.word_start = true;
         self.current.begin_word()
     }
     fn end_word(&mut self) -> Result<(), OutputError> {
@@ -98,7 +136,12 @@ impl OutputDev for PageSplitter {
     }
 }
 
+#[cfg(test)]
 fn extract_impl(payload: &[u8]) -> Result<Vec<String>, ExtractFailure> {
+    extract_with_order(payload, false)
+}
+
+fn extract_with_order(payload: &[u8], normalize_rtl: bool) -> Result<Vec<String>, ExtractFailure> {
     let document = Document::load_mem(payload).map_err(|_| ExtractFailure::InvalidPdf)?;
     // lopdf decrypts empty-password documents while loading; anything still
     // encrypted needs a real password.
@@ -109,6 +152,9 @@ fn extract_impl(payload: &[u8]) -> Result<Vec<String>, ExtractFailure> {
     let mut splitter = PageSplitter {
         pages: pages.clone(),
         current: PlainTextOutput::new(pages.clone()),
+        normalize_rtl,
+        glyphs: Vec::new(),
+        word_start: true,
     };
     output_doc(&document, &mut splitter)
         .map_err(|_| ExtractFailure::Page(pages.0.borrow().len()))?;
@@ -119,13 +165,31 @@ fn extract_impl(payload: &[u8]) -> Result<Vec<String>, ExtractFailure> {
 ///
 /// Each call reparses the document. The GIL is released during Rust processing;
 /// the input is borrowed without copying because Python bytes are immutable.
-/// No OCR, layout normalization, or Hebrew direction correction is performed.
+/// No OCR or paragraph/table reconstruction is performed. rtl_mode="normalize"
+/// conservatively restores horizontal Hebrew runs; "preserve" is unchanged.
 /// Invalid PDFs raise ValueError; upstream extraction panics raise RuntimeError.
-#[pyfunction]
-fn extract_pages(py: Python<'_>, payload: &Bound<'_, PyBytes>) -> PyResult<Vec<String>> {
+#[pyfunction(signature = (payload, *, rtl_mode="preserve"))]
+fn extract_pages(
+    py: Python<'_>,
+    payload: &Bound<'_, PyBytes>,
+    rtl_mode: &str,
+) -> PyResult<Vec<String>> {
+    let normalize_rtl = match rtl_mode {
+        "preserve" => false,
+        "normalize" => true,
+        _ => {
+            return Err(PyValueError::new_err(
+                "rtl_mode must be 'preserve' or 'normalize'",
+            ))
+        }
+    };
     let input = payload.as_bytes();
     let pages = py
-        .detach(|| catch_unwind(AssertUnwindSafe(|| extract_impl(input))))
+        .detach(|| {
+            catch_unwind(AssertUnwindSafe(|| {
+                extract_with_order(input, normalize_rtl)
+            }))
+        })
         .map_err(|_| {
             PyRuntimeError::new_err("Rust PDF extractor panicked while processing this document")
         })??;

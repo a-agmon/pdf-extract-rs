@@ -48,7 +48,7 @@ Each function reparses the document on each call. `extract_text` calls `extract_
 
 - Invalid PDFs, password-protected PDFs requiring a nonempty password, and page-extraction failures raise `ValueError`.
 - A page failure aborts the call instead of returning a successful partial result.
-- Recoverable upstream Rust panics raise `RuntimeError`. The upstream panic hook may still print diagnostics to stderr.
+- Recoverable upstream Rust panics raise `RuntimeError`. With the current engine this is how most malformed page content is reported. The upstream panic hook may still print diagnostics to stderr.
 - Panic recovery does not contain process aborts, stack overflows, or resource exhaustion. Use an isolated worker with resource and time limits when processing untrusted documents.
 - Output depends on the PDF's font encodings and Unicode maps. This is not a drop-in guarantee of pypdf text equivalence.
 

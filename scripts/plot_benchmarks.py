@@ -22,12 +22,13 @@ def main():
     colors = {'pypdf': '#65758b', 'pdfium': '#1778b8', 'rust': '#e16c32'}
     labels = {'pypdf': 'pypdf', 'pdfium': 'PDFium (pypdfium2)', 'rust': 'Rust (pdf-extract)'}
     y = np.arange(len(data['documents']))
-    for offset, name in zip([-.24, 0, .24], ['pypdf', 'pdfium', 'rust']):
+    for offset, name in zip([-.24, 0, .24], labels, strict=True):
         values = [row['median_ms'][name] for row in data['documents']]
         ax.barh(y + offset, values, height=.20, color=colors[name], label=labels[name], zorder=3)
         for row, value in enumerate(values):
             ax.text(value * 1.06, row + offset, f'{value:.2f} ms', va='center', fontsize=10, color='#223147')
-    ax.set_yticks(y, [f"{row['id']}  |  {row['pages']} {'page' if row['pages'] == 1 else 'pages'}" for row in data['documents']])
+    ax.set_yticks(y, [f"{row['id']}  |  {row['pages']} {'page' if row['pages'] == 1 else 'pages'}"
+                      for row in data['documents']])
     ax.invert_yaxis()
     ax.set_xscale('log')
     ax.set_xlim(.25, 210)
@@ -42,11 +43,15 @@ def main():
     ax.tick_params(axis='both', length=0, pad=10, colors='#405169')
     ax.set_xlabel('Median milliseconds per complete PDF (log scale) — lower is better', labelpad=16, color='#405169')
     fig.text(.07, .945, 'PDF text extraction benchmarks', fontsize=25, fontweight='bold', color='#12233d')
-    fig.text(.07, .902, f"{data['repeats']} measured runs after {data['warmups']} warmups · Fresh parsing of in-memory bytes · Sequential worker", color='#52637b', fontsize=12)
+    subtitle = (f"{data['repeats']} measured runs after {data['warmups']} warmups"
+                " · Fresh parsing of in-memory bytes · Sequential worker")
+    fig.text(.07, .902, subtitle, color='#52637b', fontsize=12)
     ax.legend(loc='lower left', bbox_to_anchor=(-.01, 1.025), ncol=3, frameon=False, fontsize=11)
-    fig.text(.07, .075, 'Speed does not establish text quality: the Rust prototype has Hebrew word-direction differences.',
-             fontsize=11, fontweight='bold', color='#9d4825')
-    fig.text(.07, .043, f"Python {data['python']} · {data['platform']} · pypdf {data['versions']['pypdf']} · pypdfium2 {data['versions']['pdfium']} · pdf-extract 0.12.1 · {data['date']}", fontsize=9, color='#62728a')
+    caveat = 'Speed does not establish text quality: the Rust prototype has Hebrew word-direction differences.'
+    fig.text(.07, .075, caveat, fontsize=11, fontweight='bold', color='#9d4825')
+    footer = (f"Python {data['python']} · {data['platform']} · pypdf {data['versions']['pypdf']}"
+              f" · pypdfium2 {data['versions']['pdfium']} · {data['rust_engine']} · {data['date']}")
+    fig.text(.07, .043, footer, fontsize=9, color='#62728a')
     fig.subplots_adjust(left=.17, right=.94, top=.80, bottom=.19)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output, dpi=180, facecolor=fig.get_facecolor(), metadata={'Software': 'Matplotlib'})
